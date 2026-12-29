@@ -126,7 +126,7 @@ main() {
   facts="$(python3 -I - "$release/channel.json" <<'PY'
 import json, re, sys
 
-MIN_VERSION = "1.70.0"
+MIN_VERSION = "1.71.0"
 # The oldest server release this install.sh installs: a channel validly signed but old (a rollback by whoever can
 # write the channel's releases, or an old channel.json handed over with --channel / --from-dir) is refused. It is the
 # newest release: scripts/ci-config-check.sh (item 30) keeps it the newest of server/release/, so a release commit

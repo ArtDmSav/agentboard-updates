@@ -3,7 +3,7 @@
 # разрешил, каждую — в песочнице macOS (docs/BOARD_CONTRACT.md, 8.160). Команду с адресом и кодом показывает
 # приложение: «Настройки» → «Устройства» → «Подключить Mac».
 #
-#   curl -fsSL https://raw.githubusercontent.com/ArtDmSav/agentboard-updates/main/mac.sh | bash -s -- <адрес> <код>
+#   curl -qfsSL https://raw.githubusercontent.com/ArtDmSav/agentboard-updates/main/mac.sh | bash -s -- <адрес> <код>
 #   … | bash                    обновить: подключение, папки и iPhone остаются
 #   … | bash -s -- uninstall    убрать помощника с этого Mac
 #
@@ -267,9 +267,29 @@ remove_beside() {
   rm -rf -- "${HOME:?}/Applications/AgentBoard Mac.app.new" "${HOME:?}/Applications/AgentBoard Mac.app.old"
 }
 
+# The browser of the agent goes with the helper; the window «Войти на сайты…» stays when the helper was killed, and it
+# would write its profile anew behind the back of `uninstall`. Known by the folder of that profile: no other Chrome is
+# touched.
+stop_browser() {
+  local id left=20 profile="user-data-dir=$HOME/Library/AgentBoardMac/Chrome"
+  id="$(id -u)"
+  # The home may have signs that mean something in a pattern.
+  profile="$(printf '%s' "$profile" | sed 's/[][\\.*^$+?(){}|]/\\&/g')"
+  pkill -U "$id" -f "$profile" >/dev/null 2>&1 || true
+  while pgrep -U "$id" -f "$profile" >/dev/null 2>&1; do
+    left=$((left - 1))
+    if [ "$left" -le 0 ]; then
+      pkill -KILL -U "$id" -f "$profile" >/dev/null 2>&1 || true
+      return 0
+    fi
+    sleep 0.5
+  done
+}
+
 uninstall() {
   say "«Доска»: убираю помощника с этого Mac"
   stop_helper
+  stop_browser
   rm -f -- "${HOME:?}/Library/LaunchAgents/com.artdmsav.agentboard.mac.plist"
   if [ -d "$HOME/Library/AgentBoardMac" ]; then
     # Packages may have left folders nobody may write to.
@@ -299,9 +319,9 @@ start_helper() {
 
 sha256() { shasum -a 256 "$1" | cut -d' ' -f1; }
 
-# fetch URL FILE MAX_BYTES: только HTTPS, повторы, не больше MAX_BYTES.
+# fetch URL FILE MAX_BYTES: только HTTPS, повторы, не больше MAX_BYTES. Первым — -q: настройки из ~/.curlrc не читаются.
 fetch() {
-  curl --proto '=https' --proto-redir '=https' --tlsv1.2 -fsSL --retry 3 --retry-delay 2 --connect-timeout 20 \
+  curl -q --proto '=https' --proto-redir '=https' --tlsv1.2 -fsSL --retry 3 --retry-delay 2 --connect-timeout 20 \
     --max-filesize "$3" -o "$2" "$1"
 }
 

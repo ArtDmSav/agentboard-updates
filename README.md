@@ -27,8 +27,8 @@ Apple, macOS 15 или новее и инструменты командной �
 Команду с адресом сервера и кодом показывает приложение: «Настройки → Устройства → Подключить Mac».
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ArtDmSav/agentboard-updates/main/mac.sh | bash                    # обновить
-curl -fsSL https://raw.githubusercontent.com/ArtDmSav/agentboard-updates/main/mac.sh | bash -s -- uninstall    # убрать
+curl -qfsSL https://raw.githubusercontent.com/ArtDmSav/agentboard-updates/main/mac.sh | bash                    # обновить
+curl -qfsSL https://raw.githubusercontent.com/ArtDmSav/agentboard-updates/main/mac.sh | bash -s -- uninstall    # убрать
 ```
 
 `mac.sh` скачивает последний выпуск, проверяет подписи владельца, SHA-256 манифеста и архива, берёт из архива только папку
