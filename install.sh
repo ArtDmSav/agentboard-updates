@@ -126,7 +126,7 @@ main() {
   facts="$(python3 -I - "$release/channel.json" <<'PY'
 import json, re, sys
 
-MIN_VERSION = "1.71.0"
+MIN_VERSION = "1.73.0"
 # The oldest server release this install.sh installs: a channel validly signed but old (a rollback by whoever can
 # write the channel's releases, or an old channel.json handed over with --channel / --from-dir) is refused. It is the
 # newest release: scripts/ci-config-check.sh (item 30) keeps it the newest of server/release/, so a release commit
@@ -221,7 +221,7 @@ usage() {
   printf '%s\n' \
     "«Доска»: установка сервера одной командой (Ubuntu 24.04 / Debian 12, от root)." \
     "  curl -fsSL https://raw.githubusercontent.com/ArtDmSav/agentboard-updates/main/install.sh | bash" \
-    "  … | bash -s -- --domain board.example.com    свой домен (иначе — <IP>.sslip.io)" \
+    "  … | bash -s -- --domain board.example.com    свой домен (иначе — IP сервера)" \
     "  … | bash -s -- --with-agent                   ещё Claude Code и сессии «Агентов»" \
     "  … | bash -s -- --dry-run                      только показать план" \
     "Остальные флаги — у установщика выпуска (agentboard-install.py install --help); docs/SERVER_TASK.md, раздел 37."
